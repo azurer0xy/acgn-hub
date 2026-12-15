@@ -24,7 +24,7 @@ HTTP=$(curl -s -o /tmp/create_resp.json -w "%{http_code}" -X POST \
   -H "Authorization: Bearer ${GITHUB_TOKEN}" \
   -H "Accept: application/vnd.github+json" \
   "https://api.github.com/user/repos" \
-  -d "{\"name\":\"${REPO_NAME}\",\"description\":\"次元发现 · ACGN Hub —— 浏览与下载 GitHub 热门二次元开源项目的 iOS 应用\",\"private\":false,\"has_issues\":true,\"auto_init\":false}")
+  -d "{\"name\":\"${REPO_NAME}\",\"description\":\"次元发现 · ACGN Hub —— 浏览与下载 GitHub 热门二次元开源项目的 Windows 桌面应用\",\"private\":false,\"has_issues\":true,\"auto_init\":false}")
 if [ "$HTTP" = "201" ]; then
   echo -e "${GREEN}  ✓ 仓库创建成功${NC}"
 elif [ "$HTTP" = "422" ] && grep -q "already exists" /tmp/create_resp.json; then
@@ -47,4 +47,4 @@ git push -u origin main
 
 echo -e "${GREEN}✅ 发布完成！${NC}"
 echo "仓库地址：https://github.com/${REPO_OWNER}/${REPO_NAME}"
-echo "IPA 构建：进入仓库 Actions 页面下载 ACGNHub-adhoc-ipa"
+echo "Windows 版本：从 Releases 页面下载 exe"
