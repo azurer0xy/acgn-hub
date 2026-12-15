@@ -7,6 +7,10 @@
 build/
 dist/
 
+# 签名密钥（构建时自动生成，不入库）
+*.jks
+*.keystore
+
 # Windows 系统文件
 Thumbs.db
 Desktop.ini
