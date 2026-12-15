@@ -2,16 +2,17 @@
 
 > 浏览与下载 GitHub 热门二次元开源项目的桌面 / 移动应用，内置 **4971 个项目** 与 **二次元新闻板块**。
 
-应用图标采用资料库中的 2B（NieR）白色头部线稿。Windows 版为单文件 exe，Android 版为原生 APK，均**开箱即用、无需安装依赖**。
+应用图标采用资料库中的 2B（NieR）白色头部线稿。提供 **Windows exe / Android APK / PWA 网页版** 三种形态，均**开箱即用、无需安装依赖**。
 
 ## 📥 下载
 
 | 平台 | 获取方式 | 说明 |
 |------|----------|------|
+| 🌐 **在线版 / iOS / iPad** | [立即体验](https://afc9fab481251c16d.app.workbuddy.host/?sharecode=NK2FCGWV2A) | PWA，浏览器打开即用，可添加到主屏幕（详见 [`pwa/README.md`](pwa/README.md)） |
 | 🪟 **Windows** | [Releases](../../releases) 下载 `ACGNHub-Windows-v2.1.exe` | 单文件，双击即用（64 位，GUI 模式） |
 | 🤖 **Android** | [Releases](../../releases) 下载 `ACGNHub-Android-v1.0.apk` | 原生 APK，Android 7.0+，已签名 |
 
-> 发布包均附带 `SHA256` 校验文件。Android 安装时若提示"未知来源"，允许本次安装即可。
+> 发布包均附带 `SHA256` 校验文件。Android 安装时若提示"未知来源"，允许本次安装即可。iPhone / iPad 无需安装，用 Safari 打开在线版并「添加到主屏幕」即可。
 
 ## 功能特性
 
@@ -52,6 +53,13 @@ acgn-hub/
 │   ├── AndroidManifest.xml
 │   ├── build.sh                       # 纯原生工具链构建脚本
 │   └── ACGNHub-Android-v1.0.apk
+├── pwa/                               # PWA 网页版（供 iOS/iPad 及任意浏览器使用）
+│   ├── index.html                     # 含 PWA / iOS 全屏 meta 标签
+│   ├── app.js                         # 数据读静态 JSON，搜索直连 GitHub
+│   ├── manifest.json / sw.js          # PWA 安装配置 + Service Worker（离线）
+│   ├── data/                          # 内置数据（复用 windows-app/data）
+│   ├── icons/                         # 各尺寸 2B 图标
+│   └── README.md                      # 在线地址与「添加到主屏幕」说明
 ├── releases/                          # 发布包（exe / apk + SHA256）
 ├── app-icon.png                       # 应用图标（2B 白色头部线稿）
 └── LICENSE
@@ -62,6 +70,8 @@ acgn-hub/
 **Windows**：下载 exe → 双击运行 → 自动打开默认浏览器显示界面；关闭浏览器窗口即退出。首次运行 Windows Defender 可能提示"未知发布者"，选「仍要运行」即可（程序仅访问本机回环地址与 GitHub 公开 API）。
 
 **Android**：下载 APK → 安装（允许未知来源）→ 打开「次元发现」→ 应用内置服务自动启动并加载界面。外链由系统浏览器打开，源码 ZIP 由系统下载管理器下载。
+
+**iPhone / iPad / 任意浏览器（PWA）**：用 Safari 打开[在线版](https://afc9fab481251c16d.app.workbuddy.host/?sharecode=NK2FCGWV2A) → 点「分享」→「添加到主屏幕」→ 从桌面图标打开即全屏运行。无需安装、无需签名、无需上架。详见 [`pwa/README.md`](pwa/README.md)。
 
 ## 从源码编译
 
