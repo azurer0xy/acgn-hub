@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>次元发现 · ACGN Hub</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <!-- 顶部 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">✦</div>
+      <div>
+        <h1>次元发现</h1>
+        <p>ACGN Hub · 发现 GitHub 热门二次元开源项目</p>
+      </div>
+    </div>
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" type="text" placeholder="搜索二次元项目，回车搜索 GitHub…" autocomplete="off">
+      <button id="clearBtn" class="clear-btn" title="清空">✕</button>
+    </div>
+  </header>
+
+  <!-- 分类 -->
+  <nav id="categoryBar" class="category-bar"></nav>
+
+  <!-- 状态 -->
+  <div id="status" class="status"></div>
+
+  <!-- 内容 -->
+  <main id="grid" class="grid"></main>
+
+  <!-- 空状态 -->
+  <div id="empty" class="empty" style="display:none">
+    <div class="empty-icon">🌸</div>
+    <p>没有找到相关项目</p>
+  </div>
+
+  <footer class="footer">
+    数据来源：GitHub 公开 API · 项目版权归各作者所有 · v1.0 Windows
+  </footer>
+</div>
+
+<!-- 详情弹窗 -->
+<div id="modal" class="modal" style="display:none">
+  <div class="modal-backdrop" onclick="closeModal()"></div>
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
