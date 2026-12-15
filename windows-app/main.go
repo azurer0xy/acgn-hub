@@ -22,6 +22,9 @@ var webFS embed.FS
 //go:embed data/featured_repos.json
 var dataFS embed.FS
 
+//go:embed data/news.json
+var newsFS embed.FS
+
 var httpClient = &http.Client{Timeout: 25 * time.Second}
 
 func main() {
@@ -37,6 +40,8 @@ func main() {
 
 	// 内置精选数据
 	mux.HandleFunc("/api/featured", handleFeatured)
+	// 内置二次元新闻
+	mux.HandleFunc("/api/news", handleNews)
 	// GitHub 搜索代理
 	mux.HandleFunc("/api/search", handleSearch)
 	// 源码 ZIP 下载代理
@@ -86,6 +91,18 @@ type Repo struct {
 	PushedAt      string   `json:"pushedAt"`
 }
 
+// News 新闻模型
+type News struct {
+	ID       int    `json:"id"`
+	Title    string `json:"title"`
+	Summary  string `json:"summary"`
+	Source   string `json:"source"`
+	Date     string `json:"date"`
+	URL      string `json:"url"`
+	Category string `json:"category"`
+	Hot      bool   `json:"hot"`
+}
+
 // ---------- API 处理 ----------
 
 func handleFeatured(w http.ResponseWriter, r *http.Request) {
@@ -100,6 +117,20 @@ func handleFeatured(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, map[string]any{"ok": true, "count": len(repos), "repos": repos})
+}
+
+func handleNews(w http.ResponseWriter, r *http.Request) {
+	data, err := newsFS.ReadFile("data/news.json")
+	if err != nil {
+		http.Error(w, "读取新闻数据失败: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+	var news []News
+	if err := json.Unmarshal(data, &news); err != nil {
+		http.Error(w, "解析新闻数据失败: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+	writeJSON(w, map[string]any{"ok": true, "count": len(news), "news": news})
 }
 
 type searchResult struct {

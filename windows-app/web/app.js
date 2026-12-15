@@ -10,13 +10,30 @@ const CATEGORIES = [
   { key: 'ai', title: '二次元AI', color: '#5c6bc0' },
   { key: 'galgame', title: 'Galgame', color: '#e05252' },
   { key: 'game', title: '游戏', color: '#26a69a' },
+  { key: 'adult', title: '成人向', color: '#c2185b' },
   { key: 'misc', title: '综合', color: '#95a5a6' },
 ];
+
+const NEWS_CATEGORIES = [
+  { key: 'all', title: '全部资讯' },
+  { key: 'anime', title: '动画新番' },
+  { key: 'movie', title: '剧场版' },
+  { key: 'awards', title: '榜单奖项' },
+  { key: 'bilibili', title: 'B站国创' },
+  { key: 'novel', title: '轻小说' },
+];
+const NEWS_CAT_NAME = { anime:'动画新番', movie:'剧场版', awards:'榜单奖项', bilibili:'B站国创', novel:'轻小说' };
 
 let allRepos = [];
 let searchRepos = [];
 let currentCat = 'all';
 let isSearchMode = false;
+let allNews = [];
+let currentNewsCat = 'all';
+let newsLoaded = false;
+let currentTab = 'repos';
+let visibleCount = 120;          // 当前已渲染的项目数量（分批加载）
+const PAGE_SIZE = 120;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -36,7 +53,96 @@ document.addEventListener('DOMContentLoaded', () => {
     $('clearBtn').style.display = e.target.value ? 'block' : 'none';
   });
   loadFeatured();
+  loadNewsCount();
 });
+
+// ===== Tab 切换 =====
+function switchTab(tab) {
+  currentTab = tab;
+  const isRepos = tab === 'repos';
+  $('viewRepos').style.display = isRepos ? 'block' : 'none';
+  $('viewNews').style.display = isRepos ? 'none' : 'block';
+  $('tabRepos').classList.toggle('active', isRepos);
+  $('tabNews').classList.toggle('active', !isRepos);
+  // 搜索框在项目视图才相关
+  document.querySelector('.search-box').style.visibility = isRepos ? 'visible' : 'hidden';
+  if (!isRepos && !newsLoaded) loadNews();
+}
+
+async function loadNewsCount() {
+  try {
+    const r = await fetch('/api/news');
+    const d = await r.json();
+    if (d.ok) $('newsBadge').textContent = d.count;
+  } catch (e) { /* 忽略 */ }
+}
+
+async function loadNews() {
+  newsLoaded = true;
+  setNewsStatus('正在加载二次元新闻…');
+  try {
+    const r = await fetch('/api/news');
+    const d = await r.json();
+    allNews = d.news || [];
+    setNewsStatus(`已收录 ${allNews.length} 条近期热门二次元资讯 · 点击卡片阅读原文`);
+    renderNewsCats();
+    renderNews();
+  } catch (e) {
+    setNewsStatus('新闻加载失败：' + e.message, true);
+  }
+}
+
+function renderNewsCats() {
+  const bar = $('newsCatBar');
+  bar.innerHTML = '';
+  NEWS_CATEGORIES.forEach(c => {
+    const count = c.key === 'all' ? allNews.length : allNews.filter(n => n.category === c.key).length;
+    if (count === 0 && c.key !== 'all') return;
+    const btn = document.createElement('button');
+    btn.className = 'chip' + (currentNewsCat === c.key ? ' active' : '');
+    btn.innerHTML = `${esc(c.title)} <span class="count">${count}</span>`;
+    btn.onclick = () => { currentNewsCat = c.key; renderNewsCats(); renderNews(); };
+    bar.appendChild(btn);
+  });
+}
+
+function renderNews() {
+  const list = currentNewsCat === 'all' ? allNews : allNews.filter(n => n.category === currentNewsCat);
+  const box = $('newsList');
+  box.innerHTML = '';
+  list.forEach(n => box.appendChild(buildNewsCard(n)));
+}
+
+function buildNewsCard(n) {
+  const card = document.createElement('article');
+  card.className = 'news-card' + (n.hot ? ' hot' : '');
+  const catName = NEWS_CAT_NAME[n.category] || '资讯';
+  card.innerHTML = `
+    <div class="news-card-top">
+      <span class="news-cat">${esc(catName)}</span>
+      ${n.hot ? '<span class="news-hot">🔥 热门</span>' : ''}
+      <span class="news-date">${esc(n.date)}</span>
+    </div>
+    <h3 class="news-title">${esc(n.title)}</h3>
+    <p class="news-summary">${esc(n.summary)}</p>
+    <div class="news-foot">
+      <span class="news-source">📌 ${esc(n.source)}</span>
+      <button class="news-link" onclick="openNews('${esc(n.url)}')">阅读原文 →</button>
+    </div>`;
+  return card;
+}
+
+function openNews(url) {
+  const a = document.createElement('a');
+  a.href = url; a.target = '_blank'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+function setNewsStatus(text, error) {
+  const el = $('newsStatus');
+  el.textContent = text;
+  el.className = 'status' + (error ? ' error' : '');
+}
 
 async function loadFeatured() {
   setStatus('正在加载精选项目…');
@@ -62,7 +168,7 @@ function renderCategories() {
     const btn = document.createElement('button');
     btn.className = 'chip' + (currentCat === c.key ? ' active' : '');
     btn.innerHTML = `${esc(c.title)} <span class="count">${count}</span>`;
-    btn.onclick = () => { currentCat = c.key; renderCategories(); render(); };
+    btn.onclick = () => { currentCat = c.key; visibleCount = PAGE_SIZE; renderCategories(); render(); };
     bar.appendChild(btn);
   });
 }
@@ -89,16 +195,38 @@ function clearSearch() {
   $('searchInput').value = '';
   $('clearBtn').style.display = 'none';
   currentCat = 'all';
+  visibleCount = PAGE_SIZE;
   loadFeatured();
 }
 
-function render() {
-  const list = isSearchMode ? searchRepos
+function getCurrentList() {
+  return isSearchMode ? searchRepos
     : (currentCat === 'all' ? allRepos : allRepos.filter(x => x.category === currentCat));
+}
+
+function render() {
+  const list = getCurrentList();
   const grid = $('grid');
   grid.innerHTML = '';
   $('empty').style.display = list.length ? 'none' : 'block';
-  list.forEach(repo => grid.appendChild(buildCard(repo)));
+  const slice = list.slice(0, visibleCount);
+  slice.forEach(repo => grid.appendChild(buildCard(repo)));
+  // 分批加载提示 / 加载更多按钮
+  const old = $('loadMoreWrap');
+  if (old) old.remove();
+  if (list.length > visibleCount) {
+    const wrap = document.createElement('div');
+    wrap.id = 'loadMoreWrap';
+    wrap.className = 'load-more-wrap';
+    wrap.innerHTML = `<div class="load-more-info">已显示 ${slice.length} / ${list.length} 个项目</div>
+      <button class="load-more-btn" onclick="loadMore()">加载更多 ↓</button>`;
+    grid.parentNode.insertBefore(wrap, grid.nextSibling);
+  }
+}
+
+function loadMore() {
+  visibleCount += PAGE_SIZE;
+  render();
 }
 
 function buildCard(repo) {

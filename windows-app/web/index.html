@@ -24,20 +24,40 @@
     </div>
   </header>
 
-  <!-- 分类 -->
-  <nav id="categoryBar" class="category-bar"></nav>
-
-  <!-- 状态 -->
-  <div id="status" class="status"></div>
-
-  <!-- 内容 -->
-  <main id="grid" class="grid"></main>
-
-  <!-- 空状态 -->
-  <div id="empty" class="empty" style="display:none">
-    <div class="empty-icon">🌸</div>
-    <p>没有找到相关项目</p>
+  <!-- 主导航 Tab -->
+  <div class="main-tabs">
+    <button id="tabRepos" class="main-tab active" onclick="switchTab('repos')">📦 开源项目</button>
+    <button id="tabNews" class="main-tab" onclick="switchTab('news')">📰 二次元新闻 <span id="newsBadge" class="tab-badge"></span></button>
   </div>
+
+  <!-- ===== 项目视图 ===== -->
+  <section id="viewRepos">
+    <!-- 分类 -->
+    <nav id="categoryBar" class="category-bar"></nav>
+
+    <!-- 状态 -->
+    <div id="status" class="status"></div>
+
+    <!-- 内容 -->
+    <main id="grid" class="grid"></main>
+
+    <!-- 空状态 -->
+    <div id="empty" class="empty" style="display:none">
+      <div class="empty-icon">🌸</div>
+      <p>没有找到相关项目</p>
+    </div>
+  </section>
+
+  <!-- ===== 新闻视图 ===== -->
+  <section id="viewNews" style="display:none">
+    <div class="news-head">
+      <div class="news-head-title">🔥 最近热门二次元资讯</div>
+      <div class="news-head-sub">实时记录动画新番、剧场版、业界动态与 B 站国创热点</div>
+    </div>
+    <nav id="newsCatBar" class="category-bar"></nav>
+    <div id="newsStatus" class="status"></div>
+    <main id="newsList" class="news-list"></main>
+  </section>
 
   <footer class="footer">
     数据来源：GitHub 公开 API · 项目版权归各作者所有 · v1.0 Windows
