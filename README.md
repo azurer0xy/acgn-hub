@@ -72,6 +72,11 @@ xcodebuild test \
 
 > **关于安装**：IPA 采用 Ad-Hoc 方式签名，需要用你自己的 Apple ID 重新签名后才能安装到 iPhone（例如用爱思助手、Sideloadly、AltStore 或 Xcode 签名后安装）。本项目仅提供应用本体，不负责分发与侧载流程。
 
+> **关于 CI 的 macOS Runner**：GitHub Actions 的 macOS runner 对免费试用账户有配额与风控限制，新账户首次运行常被自动取消。若自动构建被取消，可改用以下任一方式自行编译：
+> 1. **本地编译**：在 Mac 上用 Xcode 打开工程，选择 `Any iOS Device`，菜单 `Product → Archive`，再 `Distribute App → Ad Hoc` 导出 IPA；
+> 2. **自托管 Runner**：在有 Mac 的机器上配置 self-hosted runner，把 workflow 中 `runs-on: macos-14` 改为 `runs-on: self-hosted`；
+> 3. **等待配额恢复**：账户通过 GitHub 验证或升级套餐后，重新运行 Actions 即可。
+
 ## 数据来源与声明
 
 - 内置精选数据来源于 GitHub 公开 API 与仓库公开信息，采集时间为 2026 年 12 月。
