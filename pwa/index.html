@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1a1024">
-<title>次元发现 · ACGN Hub</title>
+<title>ACGNHub</title>
 
 <!-- PWA / Web App -->
 <link rel="manifest" href="manifest.json">
@@ -13,7 +13,7 @@
 <!-- iOS Safari 主屏幕支持 -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="次元发现">
+<meta name="apple-mobile-web-app-title" content="ACGNHub">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 
@@ -27,14 +27,17 @@
     <div class="brand">
       <div class="logo"><img src="icons/logo.png" alt="ACGN Hub"></div>
       <div>
-        <h1>次元发现</h1>
-        <p>ACGN Hub · 发现 GitHub 热门二次元开源项目</p>
+        <h1>ACGNHub</h1>
+        <p>发现 GitHub 热门二次元开源项目</p>
       </div>
     </div>
-    <div class="search-box">
-      <span class="search-icon">🔍</span>
-      <input id="searchInput" type="text" placeholder="搜索二次元项目，回车搜索 GitHub…" autocomplete="off">
-      <button id="clearBtn" class="clear-btn" title="清空">✕</button>
+    <div class="topbar-actions">
+      <button id="themeBtn" class="icon-btn" onclick="toggleTheme()" title="切换深色模式">🌙</button>
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" type="text" placeholder="搜索二次元项目，回车搜索 GitHub…" autocomplete="off">
+        <button id="clearBtn" class="clear-btn" title="清空">✕</button>
+      </div>
     </div>
   </header>
 
@@ -42,11 +45,26 @@
   <div class="main-tabs">
     <button id="tabRepos" class="main-tab active" onclick="switchTab('repos')">📦 开源项目</button>
     <button id="tabNews" class="main-tab" onclick="switchTab('news')">📰 二次元新闻 <span id="newsBadge" class="tab-badge"></span></button>
+    <button id="tabUpdate" class="main-tab update-tab" onclick="openUpdatePanel()">⬆️ 检查更新 <span id="updateDot" class="update-dot" style="display:none"></span></button>
   </div>
 
   <!-- ===== 项目视图 ===== -->
   <section id="viewRepos">
     <nav id="categoryBar" class="category-bar"></nav>
+    <div class="toolbar">
+      <nav id="langBar" class="lang-bar"></nav>
+      <div class="toolbar-right">
+        <button id="randomBtn" class="tool-btn" onclick="randomRepo()" title="随机发现一个项目">🎲 随机</button>
+        <label class="sort-wrap">排序
+          <select id="sortSelect" onchange="changeSort()">
+            <option value="stars">★ 热度</option>
+            <option value="updated">🕐 最近更新</option>
+            <option value="name">🔤 名称</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div id="historyChips" class="history-chips"></div>
     <div id="status" class="status"></div>
     <main id="grid" class="grid"></main>
     <div id="empty" class="empty" style="display:none">
@@ -67,7 +85,7 @@
   </section>
 
   <footer class="footer">
-    数据来源：GitHub 公开 API · 项目版权归各作者所有 · v1.0 网页版
+    数据来源：GitHub 公开 API · 项目版权归各作者所有 · v3.0
   </footer>
 </div>
 
@@ -77,6 +95,23 @@
   <div class="modal-card">
     <button class="modal-close" onclick="closeModal()">✕</button>
     <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- Toast 提示 -->
+<div id="toast" class="toast" style="display:none"></div>
+
+<!-- 更新面板 -->
+<div id="updateModal" class="modal" style="display:none">
+  <div class="modal-backdrop" onclick="closeUpdatePanel()"></div>
+  <div class="modal-card update-card">
+    <button class="modal-close" onclick="closeUpdatePanel()">✕</button>
+    <div class="update-head">
+      <div class="update-head-icon">⬆️</div>
+      <h2>检查更新</h2>
+      <p id="updateSubtitle">检查程序新版本与内置数据更新</p>
+    </div>
+    <div id="updateContent" class="update-content"></div>
   </div>
 </div>
 

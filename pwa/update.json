@@ -1,0 +1,19 @@
+{
+  "appVersion": "3.0.0",
+  "dataVersion": "2026-12-16",
+  "repo": "azurer0xy/acgn-hub",
+  "releasePage": "https://github.com/azurer0xy/acgn-hub/releases",
+  "dataFiles": {
+    "featured": "data/featured_repos.json",
+    "news": "data/news.json"
+  },
+  "changelog": [
+    "更名 ACGNHub，去掉旧名称「次元发现」",
+    "新增一键检查更新（程序 + 数据）",
+    "Windows 版改为无浏览器 UI 的独立应用窗口，关窗即退出",
+    "删除「B站生态」分类，777 个项目按内容智能重分类",
+    "新增收藏、浏览历史、搜索历史",
+    "新增排序切换（热度 / 最近更新 / 名称）与语言筛选",
+    "新增随机发现、复制 git clone 命令、深色模式"
+  ]
+}

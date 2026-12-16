@@ -11,9 +11,9 @@ struct AboutView: View {
                         Image(systemName: "sparkles.rectangle.stack.fill")
                             .font(.system(size: 64))
                             .foregroundStyle(.pink)
-                        Text("次元发现")
+                        Text("ACGNHub")
                             .font(.largeTitle.bold())
-                        Text("ACGN Hub · 发现 GitHub 二次元开源项目")
+                        Text("发现 GitHub 二次元开源项目")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -23,7 +23,7 @@ struct AboutView: View {
                     // 功能说明
                     VStack(alignment: .leading, spacing: 16) {
                         FeatureRow(icon: "square.grid.2x2.fill", color: .pink,
-                                   title: "精选发现", desc: "内置 34 个热门二次元项目，覆盖追番、漫画、轻小说、B站生态等 9 大分类。")
+                                   title: "精选发现", desc: "内置 4971 个热门二次元项目，覆盖追番、漫画、轻小说、实用工具等 9 大分类。")
                         FeatureRow(icon: "magnifyingglass", color: .blue,
                                    title: "实时搜索", desc: "接入 GitHub 搜索 API，按关键词与 Star 数发现更多相关项目。")
                         FeatureRow(icon: "safari.fill", color: .green,

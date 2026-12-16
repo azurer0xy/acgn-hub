@@ -1,5 +1,5 @@
 #!/bin/bash
-# 次元发现 ACGN Hub — iOS IPA 一键编译脚本（在 Mac 上运行）
+# ACGNHub — iOS IPA 一键编译脚本（在 Mac 上运行）
 # 用法：把整个工程文件夹拷到 Mac，终端 cd 到该目录，执行 bash build-ios-local.sh
 # 产出：ACGNHub-v1.0.0-adhoc.ipa（Ad-Hoc 临时签名，可用 AltStore / Sideloadly / 爱思助手侧载）
 

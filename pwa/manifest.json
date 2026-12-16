@@ -1,6 +1,6 @@
 {
-  "name": "次元发现 · ACGN Hub",
-  "short_name": "次元发现",
+  "name": "ACGNHub",
+  "short_name": "ACGNHub",
   "description": "发现 GitHub 热门二次元开源项目，收录 4971 个项目与近期热门二次元资讯",
   "start_url": "./",
   "scope": "./",

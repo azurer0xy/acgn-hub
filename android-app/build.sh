@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 次元发现 · ACGN Hub — Android APK 构建脚本
+# ACGNHub — Android APK 构建脚本
 # 纯原生工具链（aapt2 + javac + d8 + zipalign + apksigner），无需 Gradle/AGP 依赖
 set -e
 
@@ -8,7 +8,7 @@ BT=$SDK/build-tools/34.0.0
 ANDROID_JAR=$SDK/platforms/android-34/android.jar
 BASE="$(cd "$(dirname "$0")" && pwd)"
 OUT="$BASE/build"
-APK_NAME="ACGNHub-Android-v1.0.apk"
+APK_NAME="ACGNHub-Android-v3.0.apk"
 
 cd "$BASE"
 rm -rf "$OUT"
@@ -26,7 +26,7 @@ echo "[2/7] 链接 APK (aapt2 link)"
   -A assets \
   --java "$OUT/gen" \
   --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 1 --version-name 1.0.0 \
+  --version-code 3 --version-name 3.0.0 \
   --auto-add-overlay
 
 echo "[3/7] 编译 Java 源码 (javac)"

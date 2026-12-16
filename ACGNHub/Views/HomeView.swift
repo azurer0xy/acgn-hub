@@ -32,10 +32,25 @@ struct HomeView: View {
                     }
                 }
             }
-            .navigationTitle("次元发现")
+            .navigationTitle("ACGNHub")
             .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Picker("排序", selection: $vm.sortMode) {
+                            ForEach(RepoListViewModel.SortMode.allCases) { mode in
+                                Label(mode.rawValue, systemImage: mode == .stars ? "star.fill" : (mode == .updated ? "clock" : "textformat"))
+                                    .tag(mode)
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "arrow.down.circle")
+                    }
+                }
+            }
             .navigationDestination(for: Repo.self) { repo in
                 DetailView(repo: repo)
+                    .onAppear { vm.recordHistory(repo) }
             }
             .refreshable {
                 vm.loadFeatured()

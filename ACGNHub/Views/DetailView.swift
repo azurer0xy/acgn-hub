@@ -8,6 +8,16 @@ struct DetailView: View {
     @StateObject private var vm = RepoListViewModel()
     @State private var showSafari = false
     @State private var showShare = false
+    @State private var isFav = false
+    @State private var showCopied = false
+    private let store = FavoritesStore.shared
+
+    private func refreshFav() { isFav = store.isFavorite(repo) }
+    private func copyClone() {
+        UIPasteboard.general.string = "git clone https://github.com/\(repo.fullName).git"
+        withAnimation { showCopied = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { withAnimation { showCopied = false } }
+    }
 
     var body: some View {
         ScrollView {
@@ -67,6 +77,41 @@ struct DetailView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("话题标签").font(.headline)
                         WrapTopics(topics: repo.topics)
+                    }
+                }
+
+                // 收藏 / 复制
+                HStack(spacing: 12) {
+                    Button {
+                        store.toggle(repo)
+                        refreshFav()
+                    } label: {
+                        Label(isFav ? "已收藏" : "收藏项目", systemImage: isFav ? "star.fill" : "star")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(isFav ? Color.yellow.opacity(0.18) : Color(.secondarySystemBackground))
+                            .foregroundStyle(isFav ? .orange : .primary)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                    }
+                    .buttonStyle(.plain)
+
+                    Button { copyClone() } label: {
+                        Label("复制 clone 命令", systemImage: "doc.on.doc")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(Color(.secondarySystemBackground))
+                            .foregroundStyle(.primary)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                    }
+                    .buttonStyle(.plain)
+                }
+                .overlay(alignment: .top) {
+                    if showCopied {
+                        Text("已复制 ✓").font(.caption2).padding(.horizontal, 10).padding(.vertical, 4)
+                            .background(.black.opacity(0.75)).foregroundStyle(.white)
+                            .clipShape(Capsule()).offset(y: -22)
                     }
                 }
 
@@ -134,6 +179,7 @@ struct DetailView: View {
         .onChange(of: vm.downloadedFileURL) { _, newValue in
             if newValue != nil { showShare = true }
         }
+        .onAppear { refreshFav() }
     }
 
     private func formatNumber(_ n: Int) -> String {

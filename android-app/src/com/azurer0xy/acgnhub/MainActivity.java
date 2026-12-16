@@ -18,7 +18,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
-/** 次元发现 · ACGN Hub — Android 原生壳，内嵌前端与数据，开箱即用。 */
+/** ACGNHub — Android 原生壳，内嵌前端与数据，开箱即用。 */
 public class MainActivity extends Activity {
 
     private WebView web;
@@ -85,7 +85,7 @@ public class MainActivity extends Activity {
             try {
                 DownloadManager.Request req = new DownloadManager.Request(Uri.parse(direct));
                 req.setTitle(repo + " 源码 ZIP");
-                req.setDescription("次元发现 · ACGN Hub 下载");
+                req.setDescription("ACGNHub 下载");
                 req.setMimeType("application/zip");
                 req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
                 req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,

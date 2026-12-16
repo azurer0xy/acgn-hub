@@ -11,6 +11,13 @@ dist/
 *.jks
 *.keystore
 
+# Android 签名中间产物
+*.idsig
+
+# 各平台构建产物（统一放 releases/ 入库，源码目录里的副本不入库）
+android-app/*.apk
+windows-app/*.exe
+
 # Windows 系统文件
 Thumbs.db
 Desktop.ini

@@ -10,7 +10,9 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"time"
@@ -54,16 +56,22 @@ func main() {
 	server := &http.Server{Handler: withCORS(mux)}
 
 	fmt.Println("========================================")
-	fmt.Println("  次元发现 · ACGN Hub  (Windows 版)")
+	fmt.Println("  ACGNHub  (Windows 版)")
 	fmt.Println("========================================")
 	fmt.Printf("  服务已启动: %s\n", baseURL)
-	fmt.Println("  正在打开应用窗口… 关闭此窗口即可退出")
+	fmt.Println("  正在打开应用窗口… 关闭窗口即可退出")
 	fmt.Println("========================================")
 
-	// 延迟打开浏览器，确保服务已就绪
+	// 延迟打开应用窗口（无浏览器 UI），窗口关闭后自动退出程序
 	go func() {
 		time.Sleep(400 * time.Millisecond)
-		openBrowser(baseURL)
+		if cmd := openAppWindow(baseURL); cmd != nil {
+			// 阻塞等待窗口进程退出，然后关闭整个应用
+			_ = cmd.Wait()
+			log.Println("应用窗口已关闭，正在退出…")
+			_ = server.Close()
+			os.Exit(0)
+		}
 	}()
 
 	if err := server.Serve(listener); err != nil && err != http.ErrServerClosed {
@@ -296,8 +304,6 @@ func validRepoName(s string) bool {
 func inferCategory(text string) string {
 	t := strings.ToLower(text)
 	switch {
-	case strings.Contains(t, "bilibili") || strings.Contains(t, "b站"):
-		return "bilibili"
 	case strings.Contains(t, "manga") || strings.Contains(t, "漫画"):
 		return "manga"
 	case strings.Contains(t, "novel") || strings.Contains(t, "小说"):
@@ -311,6 +317,7 @@ func inferCategory(text string) string {
 	}
 }
 
+// openBrowser 用系统默认浏览器打开外部链接（GitHub 项目页、更新下载页等）
 func openBrowser(target string) {
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
@@ -323,5 +330,78 @@ func openBrowser(target string) {
 	}
 	if err := cmd.Start(); err != nil {
 		log.Printf("打开浏览器失败（请手动访问）: %v", err)
+	}
+}
+
+// appBrowserArgs 返回以「应用窗口」模式打开 URL 的浏览器参数。
+// --app 模式会去掉地址栏、标签栏、书签栏等浏览器 UI，只保留网页内容，
+// 视觉与原生桌面软件一致；--user-data-dir 使用独立配置，保证窗口进程独立可等待。
+func appBrowserArgs(target string) []string {
+	// 每次启动用独立 profile（含 PID），避免被 Chromium 单实例机制转交给已有进程，
+	// 确保 cmd.Wait() 能真正等到本次应用窗口关闭。
+	profile := filepath.Join(os.TempDir(), fmt.Sprintf("acgnhub-app-%d", os.Getpid()))
+	return []string{
+		"--app=" + target,
+		"--user-data-dir=" + profile,
+		"--no-first-run",
+		"--no-default-browser-check",
+		"--disable-features=Translate,TranslateUI",
+		"--window-size=1280,880",
+		"--window-position=80,60",
+	}
+}
+
+// findAppBrowser 在 Windows 上查找可用于 --app 模式的 Chromium 内核浏览器。
+// 优先使用系统自带的 Microsoft Edge，其次 Google Chrome。
+func findAppBrowser() string {
+	if runtime.GOOS != "windows" {
+		return ""
+	}
+	pf := os.Getenv("ProgramFiles")
+	pf86 := os.Getenv("ProgramFiles(x86)")
+	local := os.Getenv("LOCALAPPDATA")
+	type candidate struct{ path string }
+	candidates := []candidate{
+		{filepath.Join(pf, "Microsoft", "Edge", "Application", "msedge.exe")},
+		{filepath.Join(pf86, "Microsoft", "Edge", "Application", "msedge.exe")},
+		{filepath.Join(pf, "Google", "Chrome", "Application", "chrome.exe")},
+		{filepath.Join(pf86, "Google", "Chrome", "Application", "chrome.exe")},
+		{filepath.Join(local, "Google", "Chrome", "Application", "chrome.exe")},
+		{`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`},
+		{`C:\Program Files\Microsoft\Edge\Application\msedge.exe`},
+	}
+	for _, c := range candidates {
+		if c.path == "" {
+			continue
+		}
+		if _, err := os.Stat(c.path); err == nil {
+			return c.path
+		}
+	}
+	return ""
+}
+
+// openAppWindow 以无浏览器 UI 的应用窗口打开主界面。
+// 返回非 nil 的 *exec.Cmd 表示窗口进程可被等待（关闭窗口即退出程序）；
+// 返回 nil 表示使用了回退方案（默认浏览器），此时不接管进程生命周期。
+func openAppWindow(target string) *exec.Cmd {
+	switch runtime.GOOS {
+	case "windows":
+		if exe := findAppBrowser(); exe != "" {
+			cmd := exec.Command(exe, appBrowserArgs(target)...)
+			if err := cmd.Start(); err != nil {
+				log.Printf("应用窗口启动失败，回退默认浏览器: %v", err)
+				openBrowser(target)
+				return nil
+			}
+			return cmd
+		}
+		// 找不到 Edge/Chrome：回退默认浏览器（仍可用，但会带浏览器 UI）
+		openBrowser(target)
+		return nil
+	default:
+		// 非 Windows 平台（开发/测试用）：直接开默认浏览器
+		openBrowser(target)
+		return nil
 	}
 }

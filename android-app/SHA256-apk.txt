@@ -1,1 +1,1 @@
-e25d13ee12611a50ffaac97b982bb9e6910fc2ca394fd6f671fcdcb80ed04b4c  /workspace/ACGNHub/android-app/ACGNHub-Android-v1.0.apk
+17bba968e88c880b17c35804ec0982f3c194c3c60541582386bc9d176922f6fc  /workspace/ACGNHub/android-app/ACGNHub-Android-v3.0.apk
